@@ -24,10 +24,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: yourusername/claude-review@v1
+      - uses: Solutioner1/claude-review@main
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          api-url: https://your-worker.your-subdomain.workers.dev
+          api-url: https://claude-review-worker.anshudewangan027.workers.dev
           api-key: ${{ secrets.CLAUDE_REVIEW_API_KEY }}
 ```
 
@@ -205,7 +205,7 @@ MIT — Use freely, contribute back.
 ## Support
 
 - **Docs:** [claudereview.dev/docs](https://claudereview.dev/docs)
-- **Issues:** [GitHub Issues](https://github.com/yourusername/claude-review/issues)
+- **Issues:** [GitHub Issues](https://github.com/Solutioner1/claude-review/issues)
 - **Email:** support@claudereview.dev
 - **Discord:** [Community Server](https://discord.gg/claudereview)
 
