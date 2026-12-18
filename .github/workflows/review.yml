@@ -22,7 +22,7 @@ jobs:
 
       - name: Run Claude Review
         id: review
-        uses: Solutioner1/claude-review@main
+        uses: Solutioner1/claude-review@7e9ea61880b22a3a78d2e447f1cf9b44e3ae712a
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           api-url: ${{ vars.CLAUDE_REVIEW_API_URL }}
