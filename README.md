@@ -148,4 +148,4 @@ GitHub App installation and OAuth, hosted dashboard, Stripe subscriptions, per-i
 
 ## License
 
-The project currently describes itself as MIT-licensed. A root `LICENSE` file should be added before relying on that grant.
+MIT. See `LICENSE`.
