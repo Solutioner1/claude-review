@@ -1,4 +1,4 @@
-import yaml from 'js-yaml'
+import { load as loadYaml } from 'js-yaml'
 
 export type Severity = 'critical' | 'high' | 'medium' | 'low'
 export type Category = 'security' | 'bugs' | 'performance' | 'style'
@@ -44,7 +44,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function parseConfig(source: string): Config {
   let parsed: unknown
   try {
-    parsed = yaml.load(source)
+    parsed = loadYaml(source)
   } catch (error) {
     throw new Error('Invalid .claude-review.yml: ' + (error instanceof Error ? error.message : 'YAML parse error'))
   }
