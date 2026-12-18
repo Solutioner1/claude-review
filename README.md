@@ -101,7 +101,7 @@ Supported rule levels are `error`, `warn`, and `off`. `error` causes the Action 
 - Anthropic receives the submitted pull-request content; check the provider's current data-handling terms before sending private or sensitive code.
 - The Worker API key is a shared prototype credential, not a per-customer identity system. Rotate it if it is exposed.
 - Add Cloudflare rate limiting / abuse controls before allowing broad public use. This prototype does not yet provide robust per-user quotas or billing enforcement.
-- Never expose the API key to untrusted PR code. The example workflow skips fork PRs for that reason.
+- Never expose the API key to untrusted PR code. The example workflow skips fork PRs, but same-repository contributors who can modify workflow files may still access repository secrets. Restrict who can trigger secret-bearing workflows and require maintainer review.
 - AI results can be wrong or incomplete. Treat findings as review suggestions and keep human review in your process.
 
 ## Local development and tests
