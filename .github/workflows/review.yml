@@ -12,6 +12,7 @@ permissions:
 jobs:
   review:
     name: Claude Code Review
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,7 +23,7 @@ jobs:
 
       - name: Run Claude Review
         id: review
-        uses: Solutioner1/claude-review@7e9ea61880b22a3a78d2e447f1cf9b44e3ae712a
+        uses: Solutioner1/claude-review@harden-review-pipeline
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           api-url: ${{ vars.CLAUDE_REVIEW_API_URL }}
