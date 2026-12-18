@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import { Check, X, GitBranch, Shield, Zap, Clock, Github, ArrowRight, Terminal, DollarSign, Users } from 'lucide-react'
 
-const features = [
+const UPILINK = 'https://scontent.fbho4-1.fna.fbcdn.net/v/t1.15752-9/950698143_1919828186123589_4525403157492140549_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=9f807c&_nc_ohc=uxDpUvZK5l0Q7kNvwEvEWt4&_nc_oc=Ado73AGZ23xACpv-VIMnF6kiv4SR0FDBr4zqPqdmSya3_GhADWzo32eFMxHazXX7VeUegM-sU1gOeQRZLSgaquvP&_nc_zt=23&_nc_ht=scontent.fbho4-1.fna&_nc_ss=7b7a8&oh=03_Q7cD7AF_LEk8Nej6vN_lSsRERLibQnbdGcmDkGN_5B23QJnQ8g&oe=6B4C54E8'
+6
+7	const features = [
   { icon: Shield, title: 'Security First', desc: 'Catches SQL injection, XSS, secrets, auth bypass — before they hit production' },
   { icon: GitBranch, title: 'Real Bugs', desc: 'Finds null derefs, missing awaits, race conditions, off-by-one errors' },
   { icon: Zap, title: 'Performance', desc: 'Flags N+1 queries, memory leaks, inefficient algorithms, bundle bloat' },
@@ -61,8 +63,8 @@ export default function HomePage() {
                 <Github className="w-4 h-4" />
                 GitHub App
               </Link>
-              <Link href="/dashboard" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
-                Dashboard
+              <Link href={UPILINK} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+                Subscribe
               </Link>
             </div>
           </div>
@@ -270,7 +272,7 @@ jobs:
                   ))}
                 </ul>
                 <Link
-                  href={p.name === 'Team' ? '#contact' : '/dashboard'}
+                  href={UPILINK}
                   className={`w-full py-3 px-4 rounded-lg text-center font-medium transition-colors ${
                     p.highlight
                       ? 'bg-blue-600 text-white hover:bg-blue-700'
