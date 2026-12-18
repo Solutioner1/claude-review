@@ -17,7 +17,7 @@ const pricing = [
     period: '/month',
     description: 'For open source & trying it out',
     features: ['10 reviews/month', 'Public repos only', 'Standard rules', 'Community support'],
-    cta: 'Install Free',
+    cta: 'View repository',
     highlight: false,
   },
   {
@@ -26,7 +26,7 @@ const pricing = [
     period: '/month',
     description: 'For solo devs & indie hackers',
     features: ['Unlimited reviews', 'Private repos', 'Custom rules', 'Ignore patterns', 'Priority support'],
-    cta: 'Start Free Trial',
+    cta: 'View repository',
     highlight: true,
   },
   {
@@ -35,7 +35,7 @@ const pricing = [
     period: '/seat/month',
     description: 'For teams (5+ seats)',
     features: ['Everything in Pro', 'SSO & audit logs', 'Team dashboard', 'Seat management', 'Dedicated support'],
-    cta: 'Contact Sales',
+    cta: 'View repository',
     highlight: false,
   },
 ]
@@ -54,15 +54,15 @@ export default function HomePage() {
             <nav className="hidden md:flex items-center gap-8 text-sm">
               <Link href="#features" className="hover:text-blue-600 dark:hover:text-blue-400">Features</Link>
               <Link href="#pricing" className="hover:text-blue-600 dark:hover:text-blue-400">Pricing</Link>
-              <Link href="/docs" className="hover:text-blue-600 dark:hover:text-blue-400">Docs</Link>
+              <Link href="https://github.com/Solutioner1/claude-review#readme" className="hover:text-blue-600 dark:hover:text-blue-400">Docs</Link>
             </nav>
             <div className="flex items-center gap-4">
-              <Link href="https://github.com/apps/claude-review" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm hover:text-blue-600 dark:hover:text-blue-400">
+              <Link href="https://github.com/Solutioner1/claude-review" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm hover:text-blue-600 dark:hover:text-blue-400">
                 <Github className="w-4 h-4" />
-                GitHub App
+                GitHub Action
               </Link>
-              <Link href="https://scontent.fbho4-1.fna.fbcdn.net/v/t1.15752-9/950698143_1919828186123589_4525403157492140549_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=9f807c&_nc_ohc=uxDpUvZK5l0Q7kNvwEvEWt4&_nc_oc=Ado73AGZ23xACpv-VIMnF6kiv4SR0FDBr4zqPqdmSya3_GhADWzo32eFMxHazXX7VeUegM-sU1gOeQRZLSgaquvP&_nc_zt=23&_nc_ht=scontent.fbho4-1.fna&_nc_ss=7b7a8&oh=03_Q7cD7AF_LEk8Nej6vN_lSsRERLibQnbdGcmDkGN_5B23QJnQ8g&oe=6B4C54E8" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
-                Scan QR Code to Pay
+              <Link href="https://github.com/Solutioner1/claude-review" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+                View on GitHub
               </Link>
             </div>
           </div>
@@ -77,17 +77,17 @@ export default function HomePage() {
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto mb-10">
             AI-powered GitHub Action that catches bugs, security issues, and performance problems on every PR.
-            <br />$35/mo. 2-minute install. No credit card to start.
+            <br />Open-source prototype. Bring your own Anthropic API key.
           </p>
           <div className="flex items-center justify-center gap-4">
             <Link
-              href="https://github.com/apps/claude-review"
+              href="https://github.com/Solutioner1/claude-review"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-lg text-lg font-medium hover:bg-blue-700 transition-colors"
             >
               <Github className="w-5 h-5" />
-              Install GitHub App
+              View repository
             </Link>
             <Link
               href="#demo"
@@ -98,7 +98,7 @@ export default function HomePage() {
             </Link>
           </div>
           <p className="mt-6 text-sm text-gray-500 dark:text-gray-400">
-            14-day free trial · No credit card · Cancel anytime
+            Prototype · Subscription billing is not available yet
           </p>
         </div>
       </section>
@@ -193,7 +193,7 @@ return data.name`}</code></pre>
               <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">1</span>
               </div>
-              <h3 className="text-xl font-semibold mb-2">Install GitHub App</h3>
+              <h3 className="text-xl font-semibold mb-2">View repository</h3>
               <p className="text-gray-600 dark:text-gray-300">Click install, select repos. Done.</p>
             </div>
             <div className="text-center">
@@ -236,9 +236,9 @@ jobs:
       {/* Pricing */}
       <section id="pricing" className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-center mb-4">Simple, fair pricing</h2>
+          <h2 className="text-3xl font-bold text-center mb-4">Planned pricing</h2>
           <p className="text-center text-gray-600 dark:text-gray-300 mb-12 max-w-2xl mx-auto">
-            Start free. Upgrade when you need more. No per-review charges. No surprises.
+            The plans below are ideas only. Payments, trials and subscriptions are not implemented.
           </p>
           <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
             {pricing.map((p, i) => (
@@ -270,7 +270,7 @@ jobs:
                   ))}
                 </ul>
                 <Link
-                  href="https://scontent.fbho4-1.fna.fbcdn.net/v/t1.15752-9/950698143_1919828186123589_4525403157492140549_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=9f807c&_nc_ohc=uxDpUvZK5l0Q7kNvwEvEWt4&_nc_oc=Ado73AGZ23xACpv-VIMnF6kiv4SR0FDBr4zqPqdmSya3_GhADWzo32eFMxHazXX7VeUegM-sU1gOeQRZLSgaquvP&_nc_zt=23&_nc_ht=scontent.fbho4-1.fna&_nc_ss=7b7a8&oh=03_Q7cD7AF_LEk8Nej6vN_lSsRERLibQnbdGcmDkGN_5B23QJnQ8g&oe=6B4C54E8"
+                  href="https://github.com/Solutioner1/claude-review"
                   target="_blank"
                   className={`w-full py-3 px-4 rounded-lg text-center font-medium transition-colors ${
                     p.highlight
@@ -290,15 +290,15 @@ jobs:
       <section className="py-20 bg-blue-600 dark:bg-blue-700">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
           <h2 className="text-3xl font-bold mb-4">Ready to catch bugs before production?</h2>
-          <p className="text-blue-100 mb-8">Join 500+ devs getting AI code review on every PR. Free for 14 days.</p>
+          <p className="text-blue-100 mb-8">Try the open-source GitHub Action and share feedback.</p>
           <Link
-            href="https://github.com/apps/claude-review"
+            href="https://github.com/Solutioner1/claude-review"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-8 py-3 bg-white text-blue-600 rounded-lg text-lg font-medium hover:bg-blue-50 transition-colors"
           >
             <Github className="w-5 h-5" />
-            Install Free
+            View repository
           </Link>
         </div>
       </section>
@@ -321,14 +321,14 @@ jobs:
               <ul className="space-y-2 text-sm text-gray-500 dark:text-gray-400">
                 <li><Link href="#features" className="hover:text-blue-600 dark:hover:text-blue-400">Features</Link></li>
                 <li><Link href="#pricing" className="hover:text-blue-600 dark:hover:text-blue-400">Pricing</Link></li>
-                <li><Link href="/docs" className="hover:text-blue-600 dark:hover:text-blue-400">Documentation</Link></li>
-                <li><Link href="/changelog" className="hover:text-blue-600 dark:hover:text-blue-400">Changelog</Link></li>
+                <li><Link href="https://github.com/Solutioner1/claude-review#readme" className="hover:text-blue-600 dark:hover:text-blue-400">Documentation</Link></li>
+                <li><Link href="https://github.com/Solutioner1/claude-review/commits/main" className="hover:text-blue-600 dark:hover:text-blue-400">Changelog</Link></li>
               </ul>
             </div>
             <div>
               <h4 className="font-semibold mb-4">Company</h4>
               <ul className="space-y-2 text-sm text-gray-500 dark:text-gray-400">
-                <li><Link href="/about" className="hover:text-blue-600 dark:hover:text-blue-400">About</Link></li>
+                <li><Link href="https://github.com/Solutioner1" className="hover:text-blue-600 dark:hover:text-blue-400">About</Link></li>
                 <li><Link href="/blog" className="hover:text-blue-600 dark:hover:text-blue-400">Blog</Link></li>
                 <li><Link href="/careers" className="hover:text-blue-600 dark:hover:text-blue-400">Careers</Link></li>
                 <li><Link href="/contact" className="hover:text-blue-600 dark:hover:text-blue-400">Contact</Link></li>
