@@ -1,0 +1,26 @@
+name: 'Claude Code Review'
+description: 'AI-powered code review for every PR — catches bugs, security issues, performance problems'
+author: 'yourusername'
+
+inputs:
+  token:
+    description: 'GitHub token for API access'
+    required: true
+  config-file:
+    description: 'Path to config file (default: .claude-review.yml)'
+    required: false
+    default: '.claude-review.yml'
+  severity-threshold:
+    description: 'Minimum severity to report (critical, high, medium, low)'
+    required: false
+    default: 'medium'
+  api-url:
+    description: 'Claude Review API endpoint (your Cloudflare Worker)'
+    required: true
+  api-key:
+    description: 'API key for the review service'
+    required: true
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'

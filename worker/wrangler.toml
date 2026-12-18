@@ -1,0 +1,22 @@
+name = "claude-review-worker"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "development"
+
+[[kv_namespaces]]
+binding = "KV_CACHE"
+id = "your-kv-namespace-id"
+preview_id = "your-preview-kv-namespace-id"
+
+[triggers]
+crons = []
+
+[env.production]
+name = "claude-review-worker-prod"
+vars = { ENVIRONMENT = "production" }
+[[env.production.kv_namespaces]]
+binding = "KV_CACHE"
+id = "your-production-kv-namespace-id"

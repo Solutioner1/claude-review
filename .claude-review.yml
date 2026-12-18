@@ -1,0 +1,29 @@
+# Claude Review Configuration
+# Place this in your repo root to customize review behavior
+
+# Rule severity: error (fail build), warn (comment only), off (disable)
+rules:
+  security: error      # Critical security issues block merge
+  bugs: error          # High-severity bugs block merge
+  performance: warn    # Performance issues warn only
+  style: off           # Style issues disabled by default
+
+# Glob patterns to ignore (relative to repo root)
+ignore:
+  - "*.generated.ts"
+  - "*.min.js"
+  - "migrations/**"
+  - "dist/**"
+  - "build/**"
+  - "vendor/**"
+  - "node_modules/**"
+  - "**/*.test.ts"
+  - "**/*.spec.ts"
+  - "**/__mocks__/**"
+
+# Custom rules (optional)
+# custom_rules:
+#   - pattern: "console\\.log"
+#     message: "Remove debug logging before committing"
+#     severity: warn
+#     rule_id: "no-console-log"
