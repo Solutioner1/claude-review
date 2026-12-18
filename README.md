@@ -1,59 +1,82 @@
 # Claude Review — AI Code Review for GitHub
 
-> **Code review for teams that don't have a senior dev.** Catches bugs, security issues, and performance problems on every PR. $35/mo. 2-minute install.
+> An experimental GitHub Action that sends pull-request diffs to Claude for review and posts validated findings as inline PR comments.
 
-## Quick Start
+**Status: prototype / self-hosted Worker required.** This repository is not yet a fully hosted SaaS. GitHub App installation, OAuth, user dashboard, subscription billing, per-installation API keys, and team features are not implemented. Do not rely on this project as your only security review.
 
-### 1. Install the GitHub App
-[Install Claude Review](https://github.com/apps/claude-review) on your repositories.
+## What works today
 
-### 2. Add the Workflow
-Create `.github/workflows/review.yml`:
+- GitHub Action fetches changed files from a pull request.
+- A Cloudflare Worker authenticates requests with a configured shared API key and calls the Anthropic Messages API.
+- Model findings are schema-checked and restricted to added lines in changed files before they are posted to GitHub.
+- `.claude-review.yml` is read from the PR base commit, so a PR cannot loosen its own review rules.
+- Configuration can turn categories off, set error/warn behavior, and ignore file globs.
+- Worker caches validated findings for 24 hours.
+
+## Requirements
+
+- GitHub Actions with `contents: read` and `pull-requests: write` permissions.
+- Node.js 20+ for local development.
+- A Cloudflare account with Workers and a KV namespace.
+- An Anthropic API key.
+- A shared `CLAUDE_REVIEW_API_KEY` that you generate and configure on both the Worker and the calling repository.
+
+## Deploy the Worker
+
+1. Create a KV namespace and put its ID in `worker/wrangler.toml` under the `KV_CACHE` binding.
+2. Install dependencies and configure secrets:
+
+```bash
+cd worker
+npm ci
+npx wrangler secret put ANTHROPIC_API_KEY
+npx wrangler secret put CLAUDE_REVIEW_API_KEY
+npm run deploy
+```
+
+Use the same value for `CLAUDE_REVIEW_API_KEY` in the Worker and in each trusted caller repository's GitHub Actions secret. Keep both values private. The sample file `worker/.dev.vars.example` shows the local development variable names.
+
+## Use the Action
+
+After the Action has been merged to the default branch (or use the branch/ref you have reviewed), add this workflow to the repository you want reviewed:
 
 ```yaml
-name: Code Review
+name: Claude Review
+
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
   review:
+    # Fork PRs do not receive repository secrets by default. This prototype
+    # intentionally skips them until a GitHub App token flow is implemented.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
       - uses: Solutioner1/claude-review@main
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          api-url: https://claude-review-worker.anshudewangan027.workers.dev
+          api-url: ${{ vars.CLAUDE_REVIEW_API_URL }}
           api-key: ${{ secrets.CLAUDE_REVIEW_API_KEY }}
+          config-file: .claude-review.yml
+          severity-threshold: medium
 ```
 
-### 3. Add Secrets
-In your repo settings → Secrets and variables → Actions:
-- `CLAUDE_REVIEW_API_KEY` — Get from your [dashboard](https://claudereview.dev/dashboard)
+Set these repository settings:
 
-### 4. Push Code
-Open a PR. Get reviewed. Fix issues. Ship confidently.
+- Actions variable `CLAUDE_REVIEW_API_URL`: the HTTPS origin of your deployed Worker (for example, `https://your-worker.your-account.workers.dev`).
+- Actions secret `CLAUDE_REVIEW_API_KEY`: the same shared key configured on the Worker.
 
----
-
-## What It Catches
-
-| Category | Examples | Default |
-|----------|----------|---------|
-| **Security** 🔴 | SQL injection, XSS, hardcoded secrets, auth bypass, path traversal | `error` |
-| **Bugs** 🔴 | Null derefs, missing await, race conditions, off-by-one, resource leaks | `error` |
-| **Performance** 🟡 | N+1 queries, memory leaks, inefficient algorithms, bundle bloat | `warn` |
-| **Style** 🟢 | Dead code, complexity, naming, magic numbers | `off` |
-
----
+The workflow deliberately skips fork-originated PRs because GitHub withholds secrets from those workflows. Do not remove that condition unless you have implemented and reviewed a secure GitHub App authentication flow.
 
 ## Configuration
 
-Create `.claude-review.yml` in your repo root:
+Create `.claude-review.yml` in the **base branch** of the repository:
 
 ```yaml
 rules:
@@ -69,146 +92,60 @@ ignore:
   - "**/*.test.ts"
 ```
 
-### Inline Ignore
-```typescript
-const query = `SELECT * FROM users WHERE id = ${id}` // claude-review:ignore sql-injection
-```
+Supported rule levels are `error`, `warn`, and `off`. `error` causes the Action to fail for critical/high findings in that category; `warn` reports findings without failing; `off` disables the category. `ignore` accepts glob patterns. Invalid configuration fails the review rather than being silently ignored.
 
----
+## Data handling and security notes
 
-## Pricing
+- The Worker does not persist raw diff text. It sends the diff to Anthropic for processing.
+- Validated review findings are cached in Cloudflare KV for 24 hours. The cache key is a hash of the complete review request.
+- Anthropic receives the submitted pull-request content; check the provider's current data-handling terms before sending private or sensitive code.
+- The Worker API key is a shared prototype credential, not a per-customer identity system. Rotate it if it is exposed.
+- Add Cloudflare rate limiting / abuse controls before allowing broad public use. This prototype does not yet provide robust per-user quotas or billing enforcement.
+- Never expose the API key to untrusted PR code. The example workflow skips fork PRs for that reason.
+- AI results can be wrong or incomplete. Treat findings as review suggestions and keep human review in your process.
 
-| Plan | Price | Best For |
-|------|-------|----------|
-| **Free** | $0/mo | Open source, trying it out (10 reviews/mo, public repos) |
-| **Pro** | $35/mo | Solo devs, indie hackers (unlimited, private repos, custom rules) |
-| **Team** | $30/seat/mo | Teams 5+ (SSO, audit logs, team dashboard) |
+## Local development and tests
 
-**14-day free trial. No credit card. Cancel anytime.**
-
----
-
-## Architecture
-
-```
-┌─────────────┐     ┌──────────────────┐     ┌─────────────┐
-│  GitHub     │────▶│  Cloudflare      │────▶│  Anthropic  │
-│  Action     │     │  Worker          │     │  API        │
-└─────────────┘     └──────────────────┘     └─────────────┘
-                           │
-                           ▼
-                    ┌─────────────┐
-                    │  GitHub API │
-                    │  (comments) │
-                    └─────────────┘
-```
-
-- **Action:** Runs in GitHub Actions, posts reviews via GitHub API
-- **Worker:** Cloudflare Workers (free tier: 100k req/day)
-- **AI:** Claude 3.5 Sonnet (~$0.01/review)
-- **Cache:** KV store (24hr by commit SHA)
-
----
-
-## Development
-
-### Prerequisites
-- Node.js 20+
-- Cloudflare account (Workers + KV)
-- GitHub App credentials
-- Anthropic API key
-
-### Setup
+From the repository root:
 
 ```bash
-# Action
-cd action
-npm install
+npm ci
+npm test
 npm run build
-
-# Worker
-cd worker
-npm install
-# Create KV namespaces: wrangler kv:namespace create KV_CACHE
-# Update wrangler.toml with IDs
-cp .env.example .dev.vars  # Add your secrets
-npm run dev
-
-# Web (landing page + dashboard)
-cd web
-npm install
-npm run dev
 ```
 
-### Deploy
+Worker type-check:
 
 ```bash
-# Worker
-cd worker && npm run deploy
-
-# Action: Push to main → GitHub Action publishes to marketplace
-# Web: Deploy to Vercel
+cd worker
+npm ci
+npm run type-check
 ```
 
----
+The CI workflow runs the Action tests/build and Worker type-check on pushes and pull requests.
 
-## Project Structure
+## Project structure
 
 ```
-claude-review/
-├── action/                 # GitHub Action (TypeScript)
-│   ├── src/index.ts       # Main entry point
-│   ├── action.yml         # Action definition
-│   └── package.json
-├── worker/                 # Cloudflare Worker (Hono)
-│   ├── src/index.ts       # API + webhook + OAuth
-│   ├── wrangler.toml      # Worker config
-│   └── package.json
-├── web/                    # Next.js landing page + dashboard
-│   ├── app/page.tsx       # Landing page
-│   └── package.json
-├── .github/workflows/     # Example workflow
-├── prompts/review.md      # AI review prompt
-├── SPEC.md                # Product spec
-├── PLAN.md                # 5-week build plan
+.
+├── src/
+│   ├── index.ts              # GitHub Action entry point
+│   ├── review-utils.ts       # YAML config, glob, and AI result validation
+│   └── review-utils.test.ts  # Unit tests
+├── worker/
+│   ├── src/index.ts          # Authenticated review API
+│   └── wrangler.toml
+├── web/                      # Experimental landing page
+├── prompts/review.md
+├── .claude-review.yml
+├── action.yml
 └── README.md
 ```
 
----
+## Planned, not yet available
 
-## Security
-
-- **No code storage:** Diffs processed in memory, not persisted
-- **Minimal permissions:** `contents:read`, `pull_requests:write`, `metadata:read`
-- **Your API key:** Stored in GitHub Secrets, never logged
-- **Open source:** Action code is public
-
----
-
-## Roadmap
-
-- [ ] GitLab / Bitbucket support
-- [ ] Auto-fix PRs (create fix commits)
-- [ ] Custom rule builder UI
-- [ ] Team analytics dashboard
-- [ ] IDE extension (VS Code, JetBrains)
-- [ ] Self-hosted option
-
----
+GitHub App installation and OAuth, hosted dashboard, Stripe subscriptions, per-installation API keys and usage limits, SSO/audit logs, GitLab/Bitbucket support, and auto-fix PRs are future work. Pricing shown on the landing page is indicative only; checkout and billing are not active.
 
 ## License
 
-MIT — Use freely, contribute back.
-
----
-
-## Support
-
-- **Docs:** [claudereview.dev/docs](https://claudereview.dev/docs)
-- **Issues:** [GitHub Issues](https://github.com/Solutioner1/claude-review/issues)
-- **Email:** support@claudereview.dev
-- **Discord:** [Community Server](https://discord.gg/claudereview)
-
----
-
-Built with ❤️ using Claude. Not affiliated with Anthropic or GitHub.
+The project currently describes itself as MIT-licensed. A root `LICENSE` file should be added before relying on that grant.
