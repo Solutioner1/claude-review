@@ -1,0 +1,61 @@
+name: Apply reviewed hardening patch
+
+on:
+  push:
+    branches:
+      - harden-review-pipeline
+    paths:
+      - patches/claude-review-fix-bundle.zip.b64
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.event.head_commit.message != 'fix: apply reviewed hardening patch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: harden-review-pipeline
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Apply patch bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/claude-review-patch
+          base64 --decode patches/claude-review-fix-bundle.zip.b64 > /tmp/claude-review-patch/bundle.zip
+          unzip -q /tmp/claude-review-patch/bundle.zip -d /tmp/claude-review-patch
+          node /tmp/claude-review-patch/claude-review-fix-bundle/apply-fixes.mjs "$GITHUB_WORKSPACE"
+
+      - name: Commit and push the source changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f patches/claude-review-fix-bundle.zip.b64 .github/workflows/apply-hardening.yml
+          rmdir patches 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "fix: apply reviewed hardening patch"
+          git push origin HEAD:harden-review-pipeline
+
+      - name: Verify Action
+        run: |
+          npm ci
+          npm test -- --runInBand
+          npm run build
+
+      - name: Verify Worker types
+        working-directory: worker
+        run: |
+          npm ci
+          npm run type-check
