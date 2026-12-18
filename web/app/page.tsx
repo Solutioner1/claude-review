@@ -61,8 +61,8 @@ export default function HomePage() {
                 <Github className="w-4 h-4" />
                 GitHub App
               </Link>
-              <Link href="/dashboard" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
-                Dashboard
+              <Link href="https://scontent.fbho4-1.fna.fbcdn.net/v/t1.15752-9/950698143_1919828186123589_4525403157492140549_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=9f807c&_nc_ohc=uxDpUvZK5l0Q7kNvwEvEWt4&_nc_oc=Ado73AGZ23xACpv-VIMnF6kiv4SR0FDBr4zqPqdmSya3_GhADWzo32eFMxHazXX7VeUegM-sU1gOeQRZLSgaquvP&_nc_zt=23&_nc_ht=scontent.fbho4-1.fna&_nc_ss=7b7a8&oh=03_Q7cD7AF_LEk8Nej6vN_lSsRERLibQnbdGcmDkGN_5B23QJnQ8g&oe=6B4C54E8" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
+                Scan QR Code to Pay
               </Link>
             </div>
           </div>
@@ -270,7 +270,8 @@ jobs:
                   ))}
                 </ul>
                 <Link
-                  href={p.name === 'Team' ? '#contact' : '/dashboard'}
+                  href="https://scontent.fbho4-1.fna.fbcdn.net/v/t1.15752-9/950698143_1919828186123589_4525403157492140549_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=9f807c&_nc_ohc=uxDpUvZK5l0Q7kNvwEvEWt4&_nc_oc=Ado73AGZ23xACpv-VIMnF6kiv4SR0FDBr4zqPqdmSya3_GhADWzo32eFMxHazXX7VeUegM-sU1gOeQRZLSgaquvP&_nc_zt=23&_nc_ht=scontent.fbho4-1.fna&_nc_ss=7b7a8&oh=03_Q7cD7AF_LEk8Nej6vN_lSsRERLibQnbdGcmDkGN_5B23QJnQ8g&oe=6B4C54E8"
+                  target="_blank"
                   className={`w-full py-3 px-4 rounded-lg text-center font-medium transition-colors ${
                     p.highlight
                       ? 'bg-blue-600 text-white hover:bg-blue-700'
