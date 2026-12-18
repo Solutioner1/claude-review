@@ -23,6 +23,7 @@ interface Config {
     bugs?: 'error' | 'warn' | 'off'
     performance?: 'error' | 'warn' | 'off'
     style?: 'error' | 'warn' | 'off'
+    [key: string]: 'error' | 'warn' | 'off' | undefined
   }
   ignore?: string[]
 }
@@ -49,9 +50,10 @@ async function run() {
 
     const { owner, repo } = context.repo
     const prNumber = context.payload.pull_request?.number
+    const pr = context.payload.pull_request
 
-    if (!prNumber) {
-      core.setFailed('Could not determine PR number')
+    if (!prNumber || !pr) {
+      core.setFailed('Could not determine PR number or data')
       return
     }
 
@@ -69,10 +71,10 @@ async function run() {
 
     // Call review API
     const reviewResult = await callReviewApi(apiUrl, apiKey, {
-      pr_title: context.payload.pull_request.title,
-      pr_body: context.payload.pull_request.body || '',
-      base_sha: context.payload.pull_request.base.sha,
-      head_sha: context.payload.pull_request.head.sha,
+      pr_title: pr.title,
+      pr_body: pr.body || '',
+      base_sha: pr.base.sha,
+      head_sha: pr.head.sha,
       files: diff,
     })
 
@@ -123,7 +125,7 @@ async function fetchPrDiff(
     .map(f => ({
       filename: f.filename,
       status: f.status,
-      patch: truncatePatch(f.patch, 3000),
+      patch: truncatePatch(f.patch || '', 3000),
       language: detectLanguage(f.filename),
     }))
 }
@@ -251,7 +253,7 @@ async function callReviewApi(
       throw new Error(`API error: ${response.status} ${error}`)
     }
 
-    return await response.json()
+    return await response.json() as ReviewResponse
   } catch (error) {
     clearTimeout(timeout)
     if (error instanceof Error && error.name === 'AbortError') {
